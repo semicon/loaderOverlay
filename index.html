@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Rainbow Spiral Loader Overlay</title>
+<style>
+/* ----- Overlay เต็มจอ ----- */
+#overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255,255,255,0.8); /* พื้นหลังโปร่งแสง */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  transition: opacity 0.5s ease;
+}
+
+/* Loader */
+.loader {
+  position: relative;
+  width: 100px;
+  height: 100px;
+}
+.loader canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.loader img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 35px;
+  height: 35px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+</style>
+</head>
+<body>
+
+<!-- Overlay -->
+<div id="overlay">
+  <div class="loader">
+    <canvas id="spiral" width="100" height="100"></canvas>
+    <!-- เปลี่ยน src ให้เป็นโลโก้ของคุณ -->
+    <img src="https://semicon.github.io/img/web/logoxxx.png" alt="logo">
+  </div>
+</div>
+
+<!-- เนื้อหาเว็บจริง -->
+<h1 style="text-align:center;margin-top:50px;">เนื้อหาเว็บไซต์ของคุณ</h1>
+
+<script>
+const canvas = document.getElementById('spiral');
+const ctx = canvas.getContext('2d');
+const w = canvas.width;
+const h = canvas.height;
+const cx = w / 2;
+const cy = h / 2;
+
+let rotation = 0;
+
+function drawSpiral(rot) {
+  ctx.clearRect(0, 0, w, h);
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rot);
+
+  ctx.lineWidth = 2;
+  const maxRadius = 45;
+  const turns = 4.5;
+  const steps = 1000;
+
+  for (let i = 0; i < steps; i++) {
+    const t1 = i / steps;
+    const t2 = (i + 1) / steps;
+    const theta1 = t1 * turns * Math.PI * 2;
+    const theta2 = t2 * turns * Math.PI * 2;
+    const radius1 = t1 * maxRadius;
+    const radius2 = t2 * maxRadius;
+    const x1 = radius1 * Math.cos(theta1);
+    const y1 = radius1 * Math.sin(theta1);
+    const x2 = radius2 * Math.cos(theta2);
+    const y2 = radius2 * Math.sin(theta2);
+    const hue = (t1 * 360) % 360;
+    ctx.beginPath();
+    ctx.strokeStyle = `hsl(${hue}, 100%, 50%)`;
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function animate() {
+  rotation += 0.05;
+  drawSpiral(rotation);
+  requestAnimationFrame(animate);
+}
+animate();
+
+/* ----- ปิด Overlay หลังโหลดเสร็จ ----- */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const overlay = document.getElementById('overlay');
+    overlay.style.opacity = '0';
+    setTimeout(() => overlay.style.display = 'none', 500);
+  }, 3000); // แสดง 3 วินาที
+});
+</script>
+
+</body>
+</html>
